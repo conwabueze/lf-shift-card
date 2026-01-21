@@ -37,9 +37,9 @@
             background-color: var(--bg-color);
             display: flex;
             justify-content: center;
-            align-items: center; /* Restored vertical centering */
+            align-items: center;
             min-height: 100vh;
-            padding: 20px; /* Restored padding */
+            padding: 20px;
             color: var(--lt-black);
         }
 
@@ -48,7 +48,7 @@
            ========================================= */
         .dashboard-card {
             background-color: var(--card-bg);
-            border-radius: 4px; /* Restored standard radius */
+            border-radius: 4px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
             overflow: hidden;
             position: relative;
@@ -211,14 +211,14 @@
         <!-- Header / Date Bar -->
         <div class="status-bar">
             <div class="clock-icon"></div>
-            <div class="status-text" id="currentDate">Today, Jan 12</div>
+            <div class="status-text" id="currentDate">Evanston • Today</div>
         </div>
 
         <div class="card-padding">
             <!-- Main Time Display -->
             <div class="shift-time-container">
                 <div class="section-header">Shift Time</div>
-                <div class="shift-time">9:00 AM - 5:00&nbsp;PM</div>
+                <div class="shift-time" id="shiftTime">Loading...</div>
             </div>
 
             <!-- Swap Button -->
@@ -233,29 +233,65 @@
             <div class="details-grid">
                 <div>
                     <div class="section-header">Break Schedule</div>
-                    <div class="detail-value">1:00 PM - 1:30 PM</div>
+                    <div class="detail-value" id="breakTime">--</div>
                     <div class="detail-sub">30 Minutes</div>
                 </div>
                 <div>
                     <div class="section-header">Zone Assignment</div>
-                    <div class="detail-value">Footwear Zone A</div>
-                    <div class="detail-sub">Level 2</div>
+                    <div class="detail-value" id="zoneAssignment">--</div>
+                    <div class="detail-sub">Personal Training</div>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        function updateDate() {
-            const dateElement = document.getElementById('currentDate');
+        function updateWidget() {
             const now = new Date();
+            const dayOfWeek = now.getDay(); // 0 = Sunday, 1 = Monday...
+            
+            // 1. Update Date Header
+            const dateElement = document.getElementById('currentDate');
             const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
             const month = months[now.getMonth()];
             const day = now.getDate();
-            dateElement.textContent = `Today, ${month} ${day}`;
+            dateElement.textContent = `Evanston • Today, ${month} ${day}`;
+
+            // 2. Define Dynamic Schedule Logic
+            // Trainer Schedule Logic:
+            // Weekdays (Mon-Fri): Early Morning Shift
+            // Saturday: Mid-shift
+            // Sunday: Later shift or Off (simulated as Late Shift here)
+            
+            let shift, breakTime, zone;
+
+            if (dayOfWeek === 0) { // Sunday
+                shift = "9:00 AM - 5:00 PM";
+                breakTime = "1:00 PM - 1:30 PM";
+                zone = "Member Services";
+            } else if (dayOfWeek === 6) { // Saturday
+                shift = "7:00 AM - 3:00 PM";
+                breakTime = "11:00 AM - 11:30 AM";
+                zone = "Consultation Booth";
+            } else { // Weekdays (Mon-Fri)
+                shift = "5:00 AM - 1:00 PM";
+                breakTime = "9:00 AM - 9:30 AM";
+                zone = "Fitness Floor";
+            }
+
+            // 3. Update DOM
+            const shiftEl = document.getElementById('shiftTime');
+            const breakEl = document.getElementById('breakTime');
+            const zoneEl = document.getElementById('zoneAssignment');
+
+            // Using replace to keep the non-breaking space for PM if needed, or just insert raw
+            shiftEl.innerHTML = shift.replace(' PM', '&nbsp;PM');
+            breakEl.textContent = breakTime;
+            zoneEl.textContent = zone;
         }
 
-        updateDate();
+        // Initialize
+        updateWidget();
     </script>
 </body>
 </html>
